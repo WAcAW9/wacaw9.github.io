@@ -75,6 +75,8 @@ img { max-width: 100%; }
 .prose { font-size: 17px; line-height: 1.85; color: var(--body); }
 .prose > * + * { margin-top: 22px; }
 .prose h2 { font-size: 28px; line-height: 1.4; color: var(--text); margin-top: 48px; }
+/* 대제목마다 위에 구분선 (맨 처음 제목은 제외) */
+.prose h2:not(:first-child) { margin-top: 56px; padding-top: 48px; border-top: 1px solid var(--line); }
 .prose h3 { font-size: 21px; line-height: 1.45; color: var(--text); margin-top: 36px; }
 .prose a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(247, 168, 27, .45); }
 .prose strong { color: var(--text); }
