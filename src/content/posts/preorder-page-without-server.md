@@ -1,7 +1,7 @@
 ---
 title: 사전 예약 페이지를 서버 없이 띄우기까지
 date: 2026-12-18
-description: 편지 앱 '애벌레 우체국'의 수요를 확인하려고, 서버 없이 Cloudflare와 구글 시트만으로 사전 예약 페이지를 띄운 과정과 법·보안 점검 기록.
+description: 편지 앱 '애벌레 우체국'의 수요를 확인하고자, 서버 없이 Cloudflare와 구글 시트만으로 사전 예약 페이지를 띄운 과정
 tags: [회고, cloudflare, apps-script]
 ---
 
@@ -18,10 +18,6 @@ tags: [회고, cloudflare, apps-script]
 - 비용은 거의 들이지 않고, 서버 없이 띄운다.
 
 팀 안에 서버를 다룰 줄 아는 사람은 있었지만 담당자가 한 명뿐인 데다, '먹어도돼' 앱을 고도화하는 일정에 이것까지 소화하기엔 빠듯해 보였다. 아직 아이디어도 정해지지 않았는데 시장 조사용 페이지에 서버까지 두는 건 시간 낭비라고 생각했다. 그래서 내가 웹 디자인부터 코드, 설정까지 모두 Claude로 빠르게 만들고, 법과 보안을 한 번 점검했다.
-
-결과물은 다음과 같다.
-
-<div class="video short"><iframe src="https://www.youtube-nocookie.com/embed/wJHkT7jc438" title="애벌레 우체국 사전 예약 페이지 시연 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
 
 ## 구조 고르기: 서버 없이 가기로
 
