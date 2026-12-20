@@ -45,7 +45,7 @@ const ogImage = new URL(image, Astro.site);
 </head>
 <body>
   <Header active={active} progress={progress} />
-  <slot />
+  <div class="page"><slot /></div>
   <Footer />
   <SearchModal />
 </body>
