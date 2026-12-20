@@ -63,7 +63,7 @@ export const GET: APIRoute = async ({ props }) => {
     kicker ? h('div', { fontSize: 28, color: '#f7a81b', fontWeight: 500 }, kicker) : h('div', { height: 0 }),
     h('div', {
       marginTop: 28, fontSize: title.length > 28 ? 64 : 76, lineHeight: 1.25, fontWeight: 700, letterSpacing: -1.5,
-      maxWidth: 1000, display: 'flex',
+      maxWidth: 1000, display: 'flex', wordBreak: 'keep-all',
     }, title),
     h('div', { marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 20 }, [
       av ? h('img', { width: 72, height: 72, borderRadius: 36, border: '2px solid #30363d' }, undefined, { src: av, width: 72, height: 72 }) : null,
