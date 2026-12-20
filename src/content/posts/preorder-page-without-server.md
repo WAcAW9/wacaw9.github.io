@@ -1,7 +1,7 @@
 ---
 title: 사전 예약 페이지를 서버 없이 띄우기까지
 date: 2026-12-18
-description: 편지 앱 '애벌레 우체국'의 수요를 확인하고자, 서버 없이 Cloudflare와 구글 시트만으로 사전 예약 페이지를 띄운 과정
+description: 앱 수요를 확인하기 위해, Cloudflare와 구글 시트로 사전 예약 페이지 띄운 과정 기록
 tags: [회고, cloudflare, apps-script]
 ---
 
