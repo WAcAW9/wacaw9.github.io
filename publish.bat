@@ -20,7 +20,7 @@ if errorlevel 1 (
   git status --short
   echo.
   set "MSG="
-  set /p "MSG= 커밋 메시지 (그냥 엔터 = 자동): "
+  set /p "MSG= 커밋 메시지 (예: docs: 새 글 추가 / fix: 오타 수정, 엔터 = 자동): "
   for /f "delims=" %%i in ('powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm'"') do set "NOW=%%i"
   call :commit
 ) else (
@@ -42,6 +42,6 @@ pause
 exit /b 0
 
 :commit
-if "%MSG%"=="" set "MSG=블로그 업데이트 %NOW%"
+if "%MSG%"=="" set "MSG=docs: 블로그 업데이트 %NOW%"
 git commit -q -m "%MSG%"
 exit /b 0
