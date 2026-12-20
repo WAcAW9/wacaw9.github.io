@@ -1,0 +1,155 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+<div class="sm" id="search" hidden data-index={`${base}search.json`}>
+  <div class="sm-backdrop" data-close-search></div>
+  <div class="sm-dialog" role="dialog" aria-modal="true" aria-label="검색">
+    <label class="sm-input">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search-q" type="search" placeholder="제목, 본문, 시리즈, 태그" autocomplete="off" aria-label="검색어" />
+      <button type="button" class="sm-esc" data-close-search aria-label="닫기">esc</button>
+    </label>
+    <div class="sm-tabs" role="tablist" id="search-tabs"></div>
+    <div class="sm-results" id="search-results" role="listbox" aria-label="검색 결과"></div>
+    <div class="sm-foot">
+      <span><kbd>↑↓</kbd> 이동</span><span><kbd>↵</kbd> 열기</span><span><kbd>esc</kbd> 닫기</span>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .sm { position: fixed; inset: 0; z-index: 40; }
+  .sm[hidden] { display: none; }
+  .sm-backdrop { position: absolute; inset: 0; background: rgba(1, 4, 9, .72); animation: smfade .25s ease-out both; }
+  .sm-dialog { position: relative; margin: 90px auto 0; width: calc(100% - 32px); max-width: 680px; max-height: calc(100vh - 140px); display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 64px rgba(0,0,0,.5); overflow: hidden; animation: smin .3s var(--ease) both; }
+  @keyframes smfade { from { opacity: 0; } }
+  @keyframes smin { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
+  .sm-input { display: flex; align-items: center; gap: 12px; padding: 0 18px; height: 60px; border-bottom: 1px solid var(--line); color: var(--accent); flex: none; }
+  .sm-input input { flex: 1; border: 0; background: transparent; font: inherit; font-size: 18px; color: var(--text); outline: none; }
+  .sm-input input::-webkit-search-cancel-button { display: none; }
+  .sm-esc { font-family: var(--mono); font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; background: none; cursor: pointer; }
+  .sm-tabs { display: flex; gap: 6px; padding: 12px 18px 0; font-size: 13px; flex: none; }
+  .sm-tabs button { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--body); font: inherit; cursor: pointer; }
+  .sm-tabs button[aria-selected='true'] { background: var(--accent); border-color: var(--accent); color: #0d1117; font-weight: 700; }
+  .sm-results { padding: 10px 8px 8px; overflow-y: auto; }
+  .sm-group { padding: 8px 14px 4px; font-size: 12px; color: var(--dim); }
+  .res { display: flex; gap: 14px; padding: 12px 14px; border-radius: 8px; border: 1px solid transparent; color: inherit; }
+  .res:hover { background: var(--line-soft); color: inherit; }
+  .res[aria-selected='true'] { background: var(--accent-tint); border-color: rgba(247,168,27,.5); }
+  .res .ic { flex: none; width: 32px; height: 32px; border-radius: 6px; background: var(--line-soft); color: var(--muted); display: flex; align-items: center; justify-content: center; }
+  .res .t { font-size: 16px; color: var(--text); font-weight: 500; }
+  .res .m { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .res .s { font-size: 14px; line-height: 1.6; color: var(--muted); margin-top: 4px; }
+  .res mark { background: transparent; color: var(--accent); font-weight: 700; }
+  .sm-empty { padding: 28px 14px; text-align: center; color: var(--muted); font-size: 14px; }
+  .sm-foot { display: flex; gap: 18px; padding: 12px 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); flex: none; }
+  .sm-foot kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+</style>
+
+<script>
+  type Item = { kind: 'post' | 'series' | 'tag'; title: string; url: string; meta: string; text?: string; tags?: string[]; series?: string };
+  const root = document.getElementById('search') as HTMLElement;
+  const q = document.getElementById('search-q') as HTMLInputElement;
+  const tabsEl = document.getElementById('search-tabs') as HTMLElement;
+  const out = document.getElementById('search-results') as HTMLElement;
+  let index: Item[] | null = null;
+  let tab: 'all' | 'post' | 'series' | 'tag' = 'all';
+  let sel = 0;
+  let lastFocus: Element | null = null;
+  const ICON: Record<string, string> = {
+    post: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>',
+    series: '<path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+    tag: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+  };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  const mark = (s: string, w: string) => {
+    if (!w) return esc(s);
+    const i = s.toLowerCase().indexOf(w.toLowerCase());
+    return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + w.length)) + '</mark>' + esc(s.slice(i + w.length));
+  };
+  const snippet = (text: string, w: string) => {
+    const i = text.toLowerCase().indexOf(w.toLowerCase());
+    if (i < 0) return '';
+    const a = Math.max(0, i - 40);
+    return (a > 0 ? '…' : '') + text.slice(a, i + w.length + 60) + '…';
+  };
+
+  async function load() {
+    if (index) return;
+    try { index = await (await fetch(root.dataset.index!)).json(); } catch { index = []; }
+  }
+  function open() {
+    lastFocus = document.activeElement;
+    root.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    q.value = ''; tab = 'all'; sel = 0;
+    q.focus();
+    load().then(render);
+  }
+  function close() {
+    root.hidden = true;
+    document.documentElement.style.overflow = '';
+    (lastFocus as HTMLElement | null)?.focus?.();
+  }
+  function results() {
+    const w = q.value.trim();
+    if (!index || !w) return [];
+    const lw = w.toLowerCase();
+    return index.filter((it) =>
+      it.title.toLowerCase().includes(lw) ||
+      (it.text ?? '').toLowerCase().includes(lw) ||
+      (it.tags ?? []).some((t) => t.toLowerCase().includes(lw)) ||
+      (it.series ?? '').toLowerCase().includes(lw));
+  }
+  function render() {
+    const w = q.value.trim();
+    const all = results();
+    const n = { all: all.length, post: 0, series: 0, tag: 0 } as Record<string, number>;
+    all.forEach((r) => n[r.kind]++);
+    const tabs: [typeof tab, string][] = [['all', '전체'], ['post', '글'], ['series', '시리즈'], ['tag', '태그']];
+    tabsEl.innerHTML = w ? tabs.map(([k, l]) => `<button role="tab" type="button" data-tab="${k}" aria-selected="${k === tab}">${l} ${n[k]}</button>`).join('') : '';
+    const list = tab === 'all' ? all : all.filter((r) => r.kind === tab);
+    if (!w) { out.innerHTML = '<p class="sm-empty">찾고 싶은 단어를 입력하세요</p>'; return; }
+    if (!list.length) { out.innerHTML = `<p class="sm-empty">‘${esc(w)}’에 맞는 결과가 없어요</p>`; return; }
+    sel = Math.min(sel, list.length - 1);
+    const label: Record<string, string> = { post: '글', series: '시리즈', tag: '태그' };
+    let html = ''; let prev = '';
+    list.forEach((r, i) => {
+      if (r.kind !== prev) { html += `<p class="sm-group">${label[r.kind]}</p>`; prev = r.kind; }
+      const sn = r.kind === 'post' ? snippet(r.text ?? '', w) : '';
+      html += `<a class="res" role="option" href="${r.url}" data-i="${i}" aria-selected="${i === sel}">
+        <span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[r.kind]}</svg></span>
+        <span style="flex:1;min-width:0"><span class="t" style="display:block">${mark(r.title, w)}</span><span class="m" style="display:block">${esc(r.meta)}</span>${sn ? `<span class="s" style="display:block">${mark(sn, w)}</span>` : ''}</span></a>`;
+    });
+    out.innerHTML = html;
+  }
+  function move(d: number) {
+    const items = out.querySelectorAll<HTMLAnchorElement>('.res');
+    if (!items.length) return;
+    sel = (sel + d + items.length) % items.length;
+    items.forEach((el, i) => el.setAttribute('aria-selected', String(i === sel)));
+    items[sel].scrollIntoView({ block: 'nearest' });
+  }
+
+  document.querySelectorAll('[data-open-search]').forEach((b) => b.addEventListener('click', open));
+  root.querySelectorAll('[data-close-search]').forEach((b) => b.addEventListener('click', close));
+  q.addEventListener('input', () => { sel = 0; render(); });
+  tabsEl.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (b) { tab = b.dataset.tab as typeof tab; sel = 0; render(); q.focus(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    const typing = /INPUT|TEXTAREA/.test((e.target as HTMLElement).tagName);
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing && root.hidden)) {
+      e.preventDefault(); root.hidden ? open() : close(); return;
+    }
+    if (root.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter') {
+      const a = out.querySelectorAll<HTMLAnchorElement>('.res')[sel];
+      if (a) { e.preventDefault(); location.href = a.href; }
+    }
+  });
+</script>

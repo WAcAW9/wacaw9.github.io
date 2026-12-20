@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../site.config';
+interface Props { active?: 'posts' | 'series'; progress?: boolean }
+const { active, progress = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href={base}><img src={`${base}icon.png`} alt="" width="28" height="28" />{SITE.name}</a>
+    <nav class="tabs" aria-label="주 메뉴">
+      <a class="tab" href={base} aria-current={active === 'posts' ? 'page' : undefined}>글</a>
+      <a class="tab" href={`${base}series/`} aria-current={active === 'series' ? 'page' : undefined}>시리즈</a>
+    </nav>
+    <button class="srch" type="button" data-open-search aria-label="글 검색 열기">
+      <Icon name="search" /><span>글 검색</span><kbd>⌘K</kbd>
+    </button>
+  </div>
+  {progress && <div class="progress" aria-hidden="true"><div id="read-progress"></div></div>}
+</header>

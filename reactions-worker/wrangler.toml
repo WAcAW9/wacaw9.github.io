@@ -1,0 +1,10 @@
+name = "wacaw9-reactions"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://wacaw9.github.io,http://localhost:4321"
+
+[[kv_namespaces]]
+binding = "REACTIONS"
+id = "여기에_KV_ID"

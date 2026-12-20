@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getSeries, fmtDate, seriesUrl } from '../../lib/posts';
+const series = await getSeries();
+---
+<Base title="시리즈" active="series">
+  <main class="wrap list">
+    <h1>시리즈 <span class="mono count">({series.length})</span></h1>
+    <div class="grid">
+      {series.map((s, i) => {
+        const layers = Math.min(s.posts.length, 4) - 1;
+        return (
+          <a href={seriesUrl(s.key)} class="stack rise" style={`animation-delay: ${i * 80}ms; margin: 0 ${layers * 8}px ${layers * 8}px 0`}>
+            {Array.from({ length: layers }, (_, k) => (
+              <div aria-hidden="true" class={`ly l${k}`} style={`transform: translate(${(k + 1) * 8}px, ${(k + 1) * 8}px); background: ${['#1c222b', '#181d25', '#141920'][k]}; z-index: ${3 - k}`}></div>
+            ))}
+            <div class={`front${i === 0 ? ' on' : ''}`}>
+              <div class="top"><span class="mono span">{fmtDate(s.first)} / {fmtDate(s.last)}</span><span class="mono n">{String(s.posts.length).padStart(2, '0')}</span></div>
+              <h2>{s.title}</h2>
+              {s.description && <p class="desc">{s.description}</p>}
+              <p class="first">첫 글 / <span>{s.posts[0].data.title}</span></p>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+    {series.length === 0 && <p class="empty">아직 시리즈가 없어요.</p>}
+  </main>
+</Base>
+
+<style>
+  .list { padding-top: 56px; padding-bottom: 80px; }
+  h1 { font-size: 36px; color: var(--text); margin: 0; }
+  .count { font-size: 20px; font-weight: 400; color: var(--muted); }
+  .grid { margin-top: 44px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px; }
+  .stack { position: relative; display: block; height: 300px; color: inherit; }
+  .ly { position: absolute; inset: 0; border: 1px solid var(--line); border-radius: 12px; transition: transform .4s var(--ease); }
+  .front { position: absolute; inset: 0; z-index: 5; padding: 26px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); display: flex; flex-direction: column; gap: 12px; transition: transform .4s var(--ease), border-color .2s; }
+  .front.on { border-color: var(--accent); }
+  .stack:hover .front { transform: translate(-3px, -3px); }
+  .stack:hover .front:not(.on) { border-color: #484f58; }
+  .stack:hover .l0 { transform: translate(12px, 12px) rotate(.8deg) !important; }
+  .stack:hover .l1 { transform: translate(22px, 22px) rotate(1.6deg) !important; }
+  .stack:hover .l2 { transform: translate(30px, 30px) rotate(2.4deg) !important; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .span { color: var(--muted); }
+  .n { font-size: 30px; font-weight: 700; color: var(--line); }
+  h2 { font-size: 23px; color: var(--text); margin: 0; line-height: 1.4; }
+  .desc { font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .first { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); }
+  .first span { color: var(--body); }
+  .empty { margin-top: 40px; color: var(--muted); }
+</style>

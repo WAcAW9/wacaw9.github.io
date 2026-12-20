@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, avatarUrl, githubUrl } from '../site.config';
+import { getPosts, getSeries, getTags, fmtDate, postUrl, seriesUrl, seriesTitle, seriesIndex, excerpt } from '../lib/posts';
+
+const posts = await getPosts();
+const series = await getSeries();
+const tags = await getTags();
+const seriesOf = (key?: string) => series.find((s) => s.key === key);
+---
+<Base active="posts">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <img class="avatar" src={avatarUrl} alt={`${SITE.name} 프로필 사진`} width="120" height="120" />
+      <div style="flex: 1 1 360px; min-width: 0">
+        <h1 class="mono">{SITE.name}</h1>
+        <p class="intro">{SITE.intro}</p>
+        <a class="btn gh" href={githubUrl} rel="me noopener"><Icon name="github" />GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap home">
+    <section aria-label="최근 글" style="flex: 999 1 560px; min-width: 0">
+      <h2 class="sec-title">최근 글 <span class="mono count" id="post-count">({posts.length})</span></h2>
+      <p class="filter" id="tag-filter" hidden>
+        <span id="tag-filter-name"></span> 글만 보는 중
+        <a href="/" class="lnk" id="tag-filter-clear">전체 보기</a>
+      </p>
+      <div id="post-list">
+        {posts.map((p, i) => {
+          const s = seriesOf(p.data.series);
+          return (
+            <article class="row rise" style={`animation-delay: ${Math.min(i, 8) * 60}ms`} data-tags={p.data.tags.join(' ')}>
+              <time class="mono" datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>
+              <div class="row-body">
+                <a class="ttl" href={postUrl(p)}>{p.data.title}</a>
+                <p class="ex">{excerpt(p)}</p>
+                <div class="meta">
+                  {s && <a class="series-chip" href={seriesUrl(s.key)}><Icon name="layers" size={14} />{s.title} / {seriesIndex(s, p)}편</a>}
+                  {p.data.tags.map((t) => <a class="chip" href={`/?tag=${encodeURIComponent(t)}`}>#{t}</a>)}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <aside class="side">
+      {series.length > 0 && (
+        <section aria-label="시리즈">
+          <div class="side-head"><h2>시리즈</h2><a href="/series/" class="lnk2">전체 보기</a></div>
+          <ul>
+            {series.map((s) => (
+              <li><a class="lnk side-row" href={seriesUrl(s.key)}><span>{s.title}</span><span class="mono">{s.posts.length}</span></a></li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {tags.length > 0 && (
+        <section aria-label="태그">
+          <h2 style="margin-bottom: 14px">태그</h2>
+          <div class="cloud">
+            {tags.map(([t, n]) => <a class="chip big" href={`/?tag=${encodeURIComponent(t)}`} data-tag={t}>#{t}<span class="mono">{n}</span></a>)}
+          </div>
+        </section>
+      )}
+    </aside>
+  </main>
+</Base>
+
+<style>
+  .hero { border-bottom: 1px solid var(--line); }
+  .hero-in { padding-top: 64px; padding-bottom: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px; }
+  .avatar { width: 120px; height: 120px; border-radius: 50%; border: 2px solid var(--line); background: var(--line-soft); object-fit: cover; }
+  h1 { font-size: 34px; color: var(--text); margin: 0; }
+  .intro { margin-top: 10px; font-size: 17px; line-height: 1.7; color: var(--body); }
+  .gh { margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; color: var(--body); font-size: 14px; }
+  .gh:hover { color: var(--text); }
+  .home { padding-top: 40px; padding-bottom: 80px; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; }
+  .sec-title { font-size: 20px; color: var(--text); margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .count { font-size: 15px; font-weight: 400; color: var(--muted); }
+  .filter { margin-top: 14px; font-size: 14px; color: var(--muted); display: flex; gap: 12px; align-items: center; }
+  .filter span { color: var(--accent); font-weight: 500; }
+  .filter[hidden] { display: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 28px 0; border-bottom: 1px solid var(--line-soft); }
+  .row[hidden] { display: none; }
+  .row time { flex: 0 0 110px; font-size: 13px; color: var(--muted); padding-top: 6px; }
+  .row-body { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .ttl { font-size: 22px; font-weight: 700; line-height: 1.45; color: var(--text); transition: color .15s; }
+  .row:hover .ttl, .ttl:hover { color: var(--accent); }
+  .ex { font-size: 15px; line-height: 1.75; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .side { flex: 1 1 240px; min-width: 220px; max-width: 280px; display: flex; flex-direction: column; gap: 40px; }
+  .side h2 { font-size: 14px; color: var(--text); margin: 0; }
+  .side-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .lnk2 { font-size: 13px; }
+  .side ul { margin: 0; padding: 0; list-style: none; }
+  .side-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); color: var(--body); font-size: 14px; }
+  .side-row .mono { color: var(--muted); }
+  .cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip.big { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 6px; background: var(--surface); border-color: var(--line); color: var(--body); }
+  .chip.big .mono { font-size: 12px; color: var(--dim); }
+  .chip.big.on { color: var(--accent); border-color: var(--accent); background: var(--accent-tint); }
+</style>
+
+<script>
+  // 태그를 누르면 홈에서 그 태그 글만 걸러 보여줘요 (/?tag=kotlin)
+  function applyTag() {
+    const tag = new URLSearchParams(location.search).get('tag');
+    const rows = document.querySelectorAll<HTMLElement>('#post-list .row');
+    let shown = 0;
+    rows.forEach((r) => {
+      const ok = !tag || (r.dataset.tags ?? '').split(' ').includes(tag);
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    const bar = document.getElementById('tag-filter')!;
+    bar.hidden = !tag;
+    if (tag) document.getElementById('tag-filter-name')!.textContent = '#' + tag;
+    document.getElementById('post-count')!.textContent = `(${shown})`;
+    document.querySelectorAll<HTMLElement>('.chip.big').forEach((c) => c.classList.toggle('on', c.dataset.tag === tag));
+  }
+  applyTag();
+</script>

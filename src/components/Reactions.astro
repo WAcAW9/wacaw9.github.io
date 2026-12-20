@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../site.config';
+interface Props { slug: string }
+const { slug } = Astro.props;
+const items = [
+  { key: 'like', icon: 'like', label: '좋아요' },
+  { key: 'heart', icon: 'heart', label: '하트' },
+  { key: 'bulb', icon: 'bulb', label: '배웠어요' },
+  { key: 'spark', icon: 'spark', label: '멋져요' },
+];
+---
+<section class="reactions" aria-label="반응" data-slug={slug} data-api={SITE.reactionsApi}>
+  {items.map((it) => (
+    <button type="button" class="react btn" data-key={it.key} aria-pressed="false" aria-label={it.label}>
+      <Icon name={it.icon} size={18} /><span class="mono n">0</span>
+    </button>
+  ))}
+</section>
+
+<style>
+  .reactions { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px; }
+  .react { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--body); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .react[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
+  .react.pop { animation: pop .35s cubic-bezier(.34, 1.56, .64, 1); }
+  @keyframes pop { 40% { transform: scale(1.14); } }
+</style>
+
+<script>
+  // 서버(reactionsApi)가 있으면 모두의 숫자를, 없으면 이 브라우저의 선택만 기억해요.
+  document.querySelectorAll<HTMLElement>('.reactions').forEach(async (box) => {
+    const slug = box.dataset.slug!;
+    const api = (box.dataset.api || '').replace(/\/$/, '');
+    const mineKey = `react:${slug}`;
+    let mine: Record<string, boolean> = {};
+    try { mine = JSON.parse(localStorage.getItem(mineKey) || '{}'); } catch {}
+    let counts: Record<string, number> = {};
+    if (api) {
+      try { counts = await (await fetch(`${api}/reactions?slug=${encodeURIComponent(slug)}`)).json(); } catch {}
+    }
+    const paint = () => box.querySelectorAll<HTMLButtonElement>('.react').forEach((b) => {
+      const k = b.dataset.key!;
+      const base = counts[k] ?? 0;
+      const n = api ? base : base + (mine[k] ? 1 : 0);
+      b.setAttribute('aria-pressed', String(!!mine[k]));
+      b.querySelector('.n')!.textContent = String(n);
+    });
+    paint();
+    box.addEventListener('click', async (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.react');
+      if (!b) return;
+      const k = b.dataset.key!;
+      const on = !mine[k];
+      mine[k] = on;
+      try { localStorage.setItem(mineKey, JSON.stringify(mine)); } catch {}
+      if (api) counts[k] = Math.max(0, (counts[k] ?? 0) + (on ? 1 : -1));
+      paint();
+      if (on) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+      if (api) {
+        try {
+          await fetch(`${api}/reactions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, key: k, delta: on ? 1 : -1 }) });
+        } catch {}
+      }
+    });
+  });
+</script>
