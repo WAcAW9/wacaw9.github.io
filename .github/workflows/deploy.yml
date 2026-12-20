@@ -1,8 +1,9 @@
 name: Deploy
 
+# 기본 브랜치(Settings → General → Default branch)에 올라온 것만 사이트로 배포해요.
+# 템플릿 브랜치(main)를 따로 두고 글은 다른 브랜치에 쓰는 경우에도 그대로 동작해요.
 on:
   push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,11 +12,12 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

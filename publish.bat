@@ -36,7 +36,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo  완료! 1~2분 뒤 https://wacaw9.github.io 에 반영돼요.
+echo  완료! 1~2분 뒤 사이트에 반영돼요.
 echo.
 pause
 exit /b 0

@@ -1,9 +1,9 @@
-name = "wacaw9-reactions"
+name = "blog-reactions"
 main = "worker.js"
 compatibility_date = "2024-11-01"
 
 [vars]
-ALLOWED_ORIGIN = "https://wacaw9.github.io,http://localhost:4321"
+ALLOWED_ORIGIN = "https://username.github.io,http://localhost:4321"
 
 [[kv_namespaces]]
 binding = "REACTIONS"
