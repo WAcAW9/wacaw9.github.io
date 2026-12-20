@@ -4,7 +4,7 @@ export const SITE = {
   url: 'https://wacaw9.github.io',
   githubUser: 'WAcAW9',
   // 홈과 글 하단 소개 박스에 나오는 한 줄 소개
-  intro: '[소개 한 줄]',
+  intro: 'Hello, WAcAW9!',
   description: 'WAcAW9의 개발 블로그',
   lang: 'ko',
   // 이모지 대신 아이콘으로 누르는 반응. 서버 주소가 없으면 각자 브라우저에만 저장돼요.
