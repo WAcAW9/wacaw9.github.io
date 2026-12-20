@@ -19,7 +19,19 @@ draft: true               # 숨겨 두기 (선택)
 본문...
 ```
 
-자세한 문법(코드 블록 파일 이름·줄 강조, 수식, 다이어그램, 이미지)은 블로그의 "블로그 사용법" 시리즈에 있어요. 다 읽었으면 `src/content/posts/how-to-write.md`, `series-and-tags.md`는 지워도 돼요.
+### 본문에서 쓸 수 있는 것
+
+- 코드 블록: 언어 뒤에 `title="파일이름"`을 쓰면 위에 파일 이름이, `{2-3}`을 쓰면 그 줄이 강조돼요.
+
+  ````markdown
+  ```kotlin title="UserRepository.kt" {2-3}
+  val user = async { api.user(id) }
+  ```
+  ````
+
+- 수식: 문장 안에서는 `$E = mc^2$`, 따로 한 줄로는 `$$ ... $$`
+- 다이어그램: 코드 블록 언어를 `mermaid`로 쓰면 그림으로 그려져요.
+- 이미지: `public/images/`에 넣고 `![설명](/images/파일이름.png)` — 누르면 크게 보여요.
 
 ## 시리즈
 

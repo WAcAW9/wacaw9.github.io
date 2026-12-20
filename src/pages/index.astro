@@ -28,6 +28,7 @@ const seriesOf = (key?: string) => series.find((s) => s.key === key);
         <span id="tag-filter-name"></span> 글만 보는 중
         <a href="/" class="lnk" id="tag-filter-clear">전체 보기</a>
       </p>
+      {posts.length === 0 && <p class="empty">아직 글이 없어요.</p>}
       <div id="post-list">
         {posts.map((p, i) => {
           const s = seriesOf(p.data.series);
@@ -91,6 +92,7 @@ const seriesOf = (key?: string) => series.find((s) => s.key === key);
   .row-body { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .ttl { font-size: 22px; font-weight: 700; line-height: 1.45; color: var(--text); transition: color .15s; }
   .row:hover .ttl, .ttl:hover { color: var(--accent); }
+  .empty { padding: 40px 0; color: var(--muted); font-size: 15px; }
   .ex { font-size: 15px; line-height: 1.75; color: var(--muted); }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .side { flex: 1 1 240px; min-width: 220px; max-width: 280px; display: flex; flex-direction: column; gap: 40px; }
